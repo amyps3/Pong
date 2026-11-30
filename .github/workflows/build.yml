@@ -1,0 +1,29 @@
+name: Compilar Pong PS3
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ps3dev/ps3dev:latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Compilar
+        run: |
+          export PS3DEV=/usr/local/ps3dev
+          export PSL1GHT=/usr/local/ps3dev
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin
+          make
+          make pkg
+
+      - name: Enviar arquivos prontos
+        uses: actions/upload-artifact@v4
+        with:
+          name: pong-ps3
+          path: |
+            pong.pkg
+            pong.self
